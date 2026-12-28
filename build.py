@@ -29,7 +29,7 @@ import segno
 # ── Réglages ────────────────────────────────────────────────
 # Adresse du site une fois en ligne (sert au QR code).
 SITE_URL = "https://adriencourtois.github.io/mariage/"
-PAGES = ["index.html", "rsvp.html"]
+PAGES = ["index.html", "rsvp.html", "cagnotte.html"]
 THEME = "jour"  # src/themes/<THEME>.css, ajouté à src/themes/base.css
 ITERATIONS = 250_000
 # ────────────────────────────────────────────────────────────
@@ -203,8 +203,36 @@ button:disabled{opacity:.6;cursor:wait}
 """
 
 
+def check_cagnotte():
+    """Un IBAN mal recopié ne doit jamais partir en ligne."""
+    config = (SRC / "config.js").read_text(encoding="utf-8")
+
+    def value(name):
+        m = re.search(rf'^\s*{name}:\s*"([^"]*)"', config, re.M)
+        return m.group(1).strip() if m else ""
+
+    iban = re.sub(r"\s", "", value("iban")).upper()
+    if iban:
+        ok = re.fullmatch(r"[A-Z]{2}\d{2}[A-Z0-9]{11,30}", iban) and (not iban.startswith("FR") or len(iban) == 27)
+        if not ok or int("".join(str(int(c, 36)) for c in iban[4:] + iban[:4])) % 97 != 1:
+            sys.exit("L'IBAN de src/config.js contient une erreur : vérifiez-le. Rien n'a été construit.")
+        if not value("titulaire"):
+            print("⚠ Cagnotte : ajoutez le titulaire du compte dans src/config.js.")
+    if not iban and not value("wero"):
+        print("⚠ Cagnotte : ni IBAN ni numéro Wero dans src/config.js, les invités ne peuvent pas encore payer.")
+
+
+def current_salt() -> bytes:
+    """Garde le sel de la version précédente : ainsi, une mise à jour du site n'oblige
+    pas les invités à ressaisir le mot de passe (un nouveau mot de passe, si)."""
+    page = OUT / "index.html"
+    m = re.search(r'SALT = "([A-Za-z0-9+/=]+)"', page.read_text(encoding="utf-8")) if page.exists() else None
+    return base64.b64decode(m.group(1)) if m else secrets.token_bytes(16)
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    check_cagnotte()
     pwd_file = ROOT / "motdepasse.txt"
     if not pwd_file.exists():
         sys.exit("Créez motdepasse.txt avec le mot de passe sur la première ligne.")
@@ -212,7 +240,7 @@ def main():
     if not normalize(password):
         sys.exit("motdepasse.txt est vide.")
 
-    salt = secrets.token_bytes(16)
+    salt = current_salt()
     key = pbkdf2_hmac("sha256", normalize(password).encode("utf-8"), salt, ITERATIONS, 32)
     aes = AESGCM(key)
 

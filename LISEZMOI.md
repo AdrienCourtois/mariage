@@ -6,6 +6,10 @@
 3. Ouvrir le lien « Tester en local » affiché pour vérifier.
 4. Publier : `git add docs && git commit -m "Mise à jour" && git push`.
 
+## La cagnotte
+- Le numéro Wero, l'IBAN et la liste des activités sont dans `src/config.js`.
+- Le site ne voit pas les paiements. Quand vous recevez de l'argent, ajoutez-le à `recu` pour l'activité indiquée dans le motif, puis relancez `python build.py` et publiez : la jauge se met à jour, et l'activité passe en « Complet » une fois le prix atteint.
+
 ## Mot de passe
 - Il est dans `motdepasse.txt` (première ligne). Majuscules et espaces autour ne comptent pas.
 - Après un changement de mot de passe, relancer `python build.py` puis réimprimer le QR code (dossier `qr/`).

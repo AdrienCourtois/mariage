@@ -8,7 +8,10 @@
 
 ## La cagnotte
 - Le numéro Wero, l'IBAN et la liste des activités sont dans `src/config.js`.
-- Le site ne voit pas les paiements. Quand vous recevez de l'argent, ajoutez-le à `recu` pour l'activité indiquée dans le motif, puis relancez `python build.py` et publiez : la jauge se met à jour, et l'activité passe en « Complet » une fois le prix atteint.
+- Chaque participation (nom, message, montants) arrive dans la feuille Google « Cagnotte mariage ». Le site n'en lit que les totaux par activité.
+- Le site ne voit pas les paiements : cochez « Reçu » quand l'argent arrive. Si un paiement n'arrive jamais, supprimez la ligne et la jauge redescend.
+- Pour un cadeau reçu autrement, ajoutez une ligne à la main avec le montant dans la colonne de l'activité.
+- La feuille est reliée par le script `feuille.gs` (Extensions > Apps Script). Si vous ajoutez une activité dans `src/config.js`, ajoutez aussi son identifiant à la fin de la liste du script et une colonne du même nom dans la feuille, puis Déployer > Gérer les déploiements > Modifier > Nouvelle version.
 
 ## Mot de passe
 - Il est dans `motdepasse.txt` (première ligne). Majuscules et espaces autour ne comptent pas.

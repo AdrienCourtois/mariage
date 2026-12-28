@@ -218,6 +218,8 @@ def check_cagnotte():
             sys.exit("L'IBAN de src/config.js contient une erreur : vérifiez-le. Rien n'a été construit.")
         if not value("titulaire"):
             print("⚠ Cagnotte : ajoutez le titulaire du compte dans src/config.js.")
+    if not value("donnees"):
+        print("⚠ Cagnotte : pas de feuille Google reliée, les participations ne sont pas enregistrées.")
     if not iban and not value("wero"):
         print("⚠ Cagnotte : ni IBAN ni numéro Wero dans src/config.js, les invités ne peuvent pas encore payer.")
 
